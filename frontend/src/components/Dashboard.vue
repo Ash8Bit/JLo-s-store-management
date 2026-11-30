@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import burger from '../assets/burger.png'
 </script>
 
 <template>
@@ -24,47 +25,43 @@ import { ref } from 'vue'
     </div>
     <div class="page-container">
         <div class="squared header-container">
-            <h2>Dashboard</h2>
-            <p>Overview - Store operation</p>
+            <img :src="burger" id="burger" alt="burger menu" />
+            <div>
+                <h2>Dashboard</h2>
+                <p>Overview - Store operation</p>
+            </div>
         </div>
         <div class="page-content">
-            <h3>Page Content</h3>
+            <h3>Good morning, JLo</h3>
+            <p>Heres today's update</p>
             <div class="metric-wrapper">
                 <div class="rounded metric-container">
-                    <p>value</p>
+                    <p>RETAIL SALES TODAY</p>
+                    <p><b>value</b></p>
                 </div>
                 <div class="rounded metric-container">
-                    <p>value</p>
-                </div>
+                    <p>ACTIVE RENTALS</p>
+                    <p><b>value</b></p>                </div>
                 <div class="rounded metric-container">
-                    <p>value</p>
-                </div>
+                    <p>LOW STOCK ITEMS</p>
+                    <p><b>value</b></p>                </div>
                 <div class="rounded metric-container">
-                    <p>value</p>
-                </div>
+                    <p>PENDING ORDERS</p>
+                    <p><b>value</b></p>                </div>
             </div>
-            <h3>Page Content</h3>
+            <h3>Attention Needed</h3>
+            <p>Important update from inventory and rental operations</p>
             <div class="rounded table-wrapper">
                 <table>
                     <thead>
                         <tr>
-                            <th>something</th>
-                            <th>something</th>
-                            <th>something</th>
-                            <th>something</th>
-                            <th>something</th>
-                        </tr>
+                            <th>ALERT</th>
+                            <th>ITEM / CUSTOMER</th>
+                            <th>STATUS</th>
+                            <th>ACTION</th>                        </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td>something</td>
-                            <td>this is an extremely long data</td>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                        </tr>
-                        <tr>
-                            <td>something</td>
                             <td>data</td>
                             <td>data</td>
                             <td>data</td>
@@ -73,7 +70,31 @@ import { ref } from 'vue'
                     </tbody>
                 </table>
             </div>
-            <a href="" class="rounded custom-button"><b>Click Me</b></a>
+            <h3>Recent Activities</h3>
+            <p>Latest transaction</p>
+            <div class="rounded table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>TRANSACTION</th>
+                            <th>CUSTOMER</th>
+                            <th>TYPE</th>
+                            <th>DATE</th>
+                            <th>TOTAL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>data</td>
+                            <td>data</td>
+                            <td>data</td>
+                            <td>data</td>
+                            <td>data</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <a href="" class="rounded custom-button"><b>Export report</b></a>
         </div>
     </div>
 </template>

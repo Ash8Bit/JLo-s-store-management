@@ -15,10 +15,18 @@ onMounted(async () => {
 })
 
 import Dashboard from './components/Dashboard.vue'
+import Inventory from './components/Inventory.vue'
+import Calendar from './components/Calendar.vue'
+import Orders from './components/Orders.vue'
+import Reports from './components/Reports.vue'
 </script>
 
 <template>
   <!--<h1>{{ message }}</h1>-->
 
-  <Dashboard />
+  <!-- <Dashboard /> -->
+  <!-- <Inventory /> -->
+  <!-- <Calendar /> -->
+  <!-- <Orders /> -->
+  <Reports />
 </template>

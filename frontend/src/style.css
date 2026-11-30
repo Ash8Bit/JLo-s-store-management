@@ -20,15 +20,15 @@ body {
         text-decoration: none;
         color: var(--p2-color);
     }
-    ul>li {
-        list-style: none;
-        margin-top: 4rem;
-    }
+}
+
+ul>li {
+    list-style: none;
+    margin-top: 3.5rem;
 }
 
 table {
-    background-color: var(--bg-color2);
-    border-collapse: collapse;
+    width: 100%;
     th {
         text-align: left;
         padding: 1rem 2rem;
@@ -40,6 +40,11 @@ table {
 }
 
 /* reusable components */
+
+#burger {
+    width: 48px;
+    height: 48px;
+}
 
 .highlighted {
     color: var(--bg-color3);
@@ -73,6 +78,7 @@ table {
 }
 
 .aside-container {
+    display: block;
     width: 20%;
     background-color: var(--bg-color2);
     .aside-bottom-container {
@@ -85,12 +91,24 @@ table {
 .page-container {
     width: 80%;
     .header-container {
+        display: flex;
+        align-items: center;
         height: calc(10% - 1px);
         padding: 0 2rem;
         border-bottom: none;
         background-color: var(--bg-color2);
-        p {
-            margin-top: 0.25rem;
+        gap: 0.5rem;
+        #burger {
+            position: fixed;
+            right: 0;
+            margin-right: 1rem;
+            display: none;
+        }
+        div>h2 {
+            margin-top: 0.75rem;
+        }
+        div>p {
+            margin-top: 0;
         }
     }
     .page-content {
@@ -113,7 +131,54 @@ table {
 }
 
 .table-wrapper {
-    width: fit-content;
-    padding: 1rem;
     background-color: var(--bg-color2);
+    overflow: auto;
+}
+
+/* For android */
+
+@media (max-width: 480px) {
+    .aside-container {
+        position: fixed;
+        width: 78%;
+        height: 100%;
+        display: none;
+    }
+    .page-container {
+        width: 100%;
+        .header-container {
+            padding: 0 1rem;
+            #burger {
+                display: block;
+            }
+            div>h2 {
+                margin-top: 0.5rem;
+            }
+            div>p {
+                margin-top: 0;
+            }
+        }
+        .page-content {
+            padding: 0.5rem 1rem 0;
+        }
+    }
+    table {
+        width: 480px;
+    }
+    .metric-wrapper {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+        .metric-container {
+            width: 88%;
+            padding: 0 0.5rem;
+            background-color: var(--bg-color2);
+        }
+    }
+    .aside-container.is-open {
+        display: block !important;
+    }
+    ul>li {
+        margin-top: 2.5rem;
+    }
 }
