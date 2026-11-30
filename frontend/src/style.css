@@ -1,0 +1,119 @@
+:root {
+    font-family: sans-serif;
+    --p1-color: #000;
+    --p2-color: #555;
+    --bg-color1: #f8f4ef;
+    --bg-color2: #fff;
+    --bg-color3: #6d263d;
+    --br-color1: #ede3d8;
+}
+
+/* semantics */
+
+body {
+    margin: 0;
+    background-color: var(--bg-color1);
+    h2 {
+        margin-bottom: 0rem;
+    }
+    a, p, th {
+        text-decoration: none;
+        color: var(--p2-color);
+    }
+    ul>li {
+        list-style: none;
+        margin-top: 4rem;
+    }
+}
+
+table {
+    background-color: var(--bg-color2);
+    border-collapse: collapse;
+    th {
+        text-align: left;
+        padding: 1rem 2rem;
+        border-bottom: 2px solid var(--br-color1);
+    }
+    td {
+        padding: 1rem 2rem;
+    }
+}
+
+/* reusable components */
+
+.highlighted {
+    color: var(--bg-color3);
+}
+
+.rounded {
+    border: 1px solid var(--br-color1);
+    border-radius: 8px;
+}
+
+.squared {
+    border: 1px solid var(--bg-color1);
+}
+
+.custom-button {
+    display: inline-block;
+    border-style: none;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    background-color: var(--bg-color3);
+    color: var(--bg-color2);
+}
+
+/* containers */
+
+/* main containers */
+#app {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+}
+
+.aside-container {
+    width: 20%;
+    background-color: var(--bg-color2);
+    .aside-bottom-container {
+        position: fixed;
+        bottom: 0;
+        margin: 2.5rem;
+    }
+}
+
+.page-container {
+    width: 80%;
+    .header-container {
+        height: calc(10% - 1px);
+        padding: 0 2rem;
+        border-bottom: none;
+        background-color: var(--bg-color2);
+        p {
+            margin-top: 0.25rem;
+        }
+    }
+    .page-content {
+        height: calc(90% - 1rem);
+        padding: 1rem 2rem 0;
+        overflow: auto;
+    }
+}
+
+/* wrappers */
+
+.metric-wrapper {
+    display: flex;
+    gap: 1rem;
+    .metric-container {
+        width: 25%;
+        padding: 0 0.5rem;
+        background-color: var(--bg-color2);
+    }
+}
+
+.table-wrapper {
+    width: fit-content;
+    padding: 1rem;
+    background-color: var(--bg-color2);
+}
