@@ -1,6 +1,25 @@
 <script setup>
+    import { ref, onMounted } from 'vue';
     import { RouterLink } from 'vue-router';
 
+    const items = ref([]);
+    const loading = ref(true);
+    const error = ref(null);
+
+    onMounted(async () => {
+        try {
+            const response = await fetch("http://localhost:5000/api/customers");
+            if (!response.ok) {
+                throw new Error(`HTTP error: ${response.status}`); 
+            }
+            const data = await response.json();
+            items.value = Array.isArray(data) ? data : [data];
+        } catch (err) {
+            error.value = err.message;
+        } finally {
+            loading.value = false;
+        }
+    });
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
         const menu = document.querySelector(".aside-container");
@@ -63,18 +82,20 @@
                 <table>
                     <thead>
                         <tr>
+                            <th>TIME</th>
                             <th>CUSTOMER</th>
-                            <th>DETAILS</th>
-                            <th>AMOUNT</th>
+                            <th>PHONE</th>
+                            <th>EMAIL</th>
                             <th>STATUS</th>                        
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
+                        <tr v-for="item in items">
+                            <td>{{ item.created_at }}</td>
+                            <td>{{ item.full_name }}</td>
+                            <td>{{ item.phone }}</td>
+                            <td>{{ item.email }}</td>
+                            <td>{{ item.status }}</td>
                         </tr>
                     </tbody>
                 </table>

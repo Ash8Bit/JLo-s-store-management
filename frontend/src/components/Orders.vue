@@ -20,9 +20,6 @@
             loading.value = false;
         }
     });
-
-    console.log(items)
-
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
         const menu = document.querySelector(".aside-container");

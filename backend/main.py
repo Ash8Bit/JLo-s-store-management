@@ -142,5 +142,23 @@ def orders():
             conn.close()
     return jsonify(orders), 200
 
+@app.route("/api/customers")
+def customers():
+    conn = None
+    clients = []
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute("SELECT created_at, full_name, phone, email, status FROM customers")
+        clients = cur.fetchall()
+        cur.close()
+    except psycopg2.Error as e:
+        print(f"Database error [{e.pgcode}]: {e.pgerror}")
+        return jsonify({"error": "Database error"}), 500
+    finally:
+        if conn:
+            conn.close()
+    return jsonify(clients), 200
+
 if __name__ == "__main__":
     app.run(debug=True)
