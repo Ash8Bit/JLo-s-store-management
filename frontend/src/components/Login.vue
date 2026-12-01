@@ -67,6 +67,7 @@
                     class="rounded" 
                     required 
                 /><br /><br />
+                <RouterLink to="" class="special-text">Forgot password?</RouterLink><br /><br />
                 <input 
                     v-model="password"
                     type="password" 
@@ -75,9 +76,8 @@
                     required
                 /><br /><br />
                 <input type="checkbox" v-model="rememberMe">
-                <label for="remember">Remember me</label>
-                <RouterLink to="" style="position: absolute; right: 2.5rem;" class="special-text">Forgot password?</RouterLink><br /><br />
-                <input type="submit" value="Sign In" class="custom-button" :disabled="isSubmitting">
+                <label for="remember">Remember me</label><br />
+                <input type="submit" value="Sign In" class="custom-button" style="margin-bottom: 0;" :disabled="isSubmitting">
             </form><br />
             <p v-if="errorMessage" style="color: red; text-align: center;">{{ errorMessage }}</p>
             <p style="text-align: center;"><b>Authorized staff only!</b></p>

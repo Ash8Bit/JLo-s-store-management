@@ -48,7 +48,7 @@
         <div class="aside-bottom-container">
             <p>Signed in as: </p>
             <p>user</p>
-            <RouterLink to="/">Log out</RouterLink>
+            <RouterLink to="/">Sign out</RouterLink>
         </div>
     </div>
     <div class="page-container">
@@ -58,6 +58,7 @@
                 <h2>Inventory</h2>
                 <p>Overview - Inventory management</p>
             </div>
+            <div class="rounded admin">Admin</div>
         </div>
         <div class="page-content">
             <h3>Inventory Management</h3>
@@ -85,8 +86,8 @@
                 </table>
             </div>
             <p>Inventory rules: retail products use aggregate SKU quantities; rental items use individual asset IDs and date-based availability.</p>
-            <div class="rounded custom-button" style="margin-top: 1rem;">
-                <RouterLink to=""><b>+ Add item</b></RouterLink>                
+            <div class="rounded custom-button">
+                <RouterLink to="inventory-form"><b>+ Add item</b></RouterLink>                
             </div>           
         </div>
     </div>

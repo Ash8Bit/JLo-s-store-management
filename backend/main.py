@@ -159,6 +159,9 @@ def customers():
     finally:
         if conn:
             conn.close()
+    clients.append(({"total_customers": len(clients)}))
+    for client in clients:
+        print(client)
     return jsonify(clients), 200
 
 if __name__ == "__main__":

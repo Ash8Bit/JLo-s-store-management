@@ -28,7 +28,7 @@
         <div class="aside-bottom-container">
             <p>Signed in as: </p>
             <p>user</p>
-            <RouterLink to="/">Log out</RouterLink>
+            <RouterLink to="/">Sign out</RouterLink>
         </div>
     </div>
     <div class="page-container">
@@ -38,6 +38,7 @@
                 <h2>Reports</h2>
                 <p>Overview - Business performance</p>
             </div>
+            <div class="rounded admin">Admin</div>
         </div>
         <div class="page-content">
             <h3>Business Reports</h3>
@@ -57,31 +58,29 @@
                     <p>COMPLETED TRANSACTIONS</p>
                     <p><b>value</b></p>                </div>
             </div>
-            <h3>Top 10 Performing Items</h3>
-            <p>Performance summary.</p>
-            <div class="rounded table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ALERT</th>
-                            <th>ITEM / CUSTOMER</th>
-                            <th>STATUS</th>
-                            <th>ACTION</th>                        
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="reports-wrapper">
+                <div class="rounded reports-container">
+                    <h4>Revenue Distribution</h4>
+                    <p>Dresses</p>
+                    <div class="rounded bar" style="width: 25%;"></div>
+                    <p>Rental</p>
+                    <div class="rounded bar" style="width: 25%;"></div>
+                    <p>Accessories</p>
+                    <div class="rounded bar" style="width: 25%;"></div>
+                    <p>Others</p>
+                    <div class="rounded bar" style="width: 25%;"></div>
+                </div>
+                <div class="rounded reports-container">
+                    <h4>Top 10 Selling</h4>
+                    <ol>
+                        <li>value</li>
+                    </ol>
+                </div>
             </div>
-            <div class="rounded custom-button" style="margin-top: 1rem;">
+            <div class="rounded custom-button">
                 <RouterLink to=""><b>Export report</b></RouterLink>                
             </div>          
+            <p>Use date and category filters to review store performance. Export monthly sales, inventory, rental, and payment summaries.</p>
         </div>
     </div>
 </template>

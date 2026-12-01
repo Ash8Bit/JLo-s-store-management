@@ -39,7 +39,17 @@ table {
     }
 }
 
+input[type="text"], 
+input[type="password"] {
+    width: calc(100% - 1.5rem);
+}
+
 /* reusable components */
+
+.bar {
+    height: 12px;
+    background-color: #6d263d;
+}
 
 #burger {
     width: 48px;
@@ -65,9 +75,30 @@ table {
     padding: 0.5rem 1rem;
     background-color: var(--bg-color3);
     color: var(--bg-color2);
+    margin: 1rem 0 2.5rem;
     b {
         color: var(--bg-color2);
     }
+}
+
+/* role based / status */
+
+.admin, .staff {
+    border-radius: 32px;
+}
+
+.admin {
+    background-color: #ede9fe;
+    border: 1px solid #5b21b6;
+    color: #5b21b6;
+    padding: 0.25rem 0.5rem;
+}
+
+.staff {
+    background-color: #ccfbf1;
+    border: 1px solid #0f766e;
+    color: #0f766e;
+    padding: 0.25rem 0.5rem;
 }
 
 /* containers */
@@ -80,11 +111,12 @@ table {
 }
 
 .aside-container {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     width: 20%;
     background-color: var(--bg-color2);
     .aside-bottom-container {
-        position: fixed;
         bottom: 0;
         margin: 2.5rem;
     }
@@ -95,11 +127,12 @@ table {
     .header-container {
         display: flex;
         align-items: center;
-        height: calc(10% - 1px);
+        height: calc(10vh - 4px);
         padding: 0 2rem;
         border-bottom: none;
-        background-color: var(--bg-color2);
+        background-color: var(--bg-color1);
         gap: 0.5rem;
+        justify-content: space-between;
         #burger {
             color: var(--p2-color);
             font-size: 32px;
@@ -120,6 +153,12 @@ table {
         padding: 1rem 2rem 0;
         overflow: auto;
     }
+}
+
+.reports-container {
+    background-color: var(--bg-color2);
+    width: 50%;
+    padding: 0 1rem 4rem;
 }
 
 /* wrappers */
@@ -150,9 +189,6 @@ table {
             border-radius: 6px;
             padding: 0.5rem;
         }
-        input[type="text"], input[type="password"] {
-            width: calc(100% - 1.5rem);
-        }
         input[type="submit"] {
             width: 45%;
         }
@@ -174,9 +210,22 @@ table {
     overflow: auto;
 }
 
+.reports-wrapper {
+    display: flex;
+    width: 100%;
+    margin-top: 1rem;
+    gap: 1rem;
+}
+
 /* For android */
 
 @media (max-width: 480px) {
+    .reports-wrapper {
+        flex-direction: column;
+        .reports-container {
+            width: calc(100% - 2.25rem);
+        }
+    }
     .login-wrapper {
         label, .special-text {
             font-size: 12px;
@@ -198,6 +247,7 @@ table {
     .page-container {
         width: 100%;
         .header-container {
+            background-color: var(--bg-color2);
             padding: 0 1rem;
             #burger {
                 display: block;

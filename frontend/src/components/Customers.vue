@@ -20,6 +20,7 @@
             loading.value = false;
         }
     });
+    console.log(items)
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
         const menu = document.querySelector(".aside-container");
@@ -47,7 +48,7 @@
         <div class="aside-bottom-container">
             <p>Signed in as: </p>
             <p>user</p>
-            <RouterLink to="/">Log out</RouterLink>
+            <RouterLink to="/">Sign out</RouterLink>
         </div>
     </div>
     <div class="page-container">
@@ -57,23 +58,24 @@
                 <h2>Customer Profiles</h2>
                 <p>Overview - Customer info</p>
             </div>
+            <div class="rounded admin">Admin</div>
         </div>
         <div class="page-content">
             <h3>Customer Overview</h3>
             <p>Keep customer details, purchases and rental history organized.</p>
             <div class="metric-wrapper">
                 <div class="rounded metric-container">
-                    <p>Customer</p>
+                    <p>Total Customers</p>
                     <p><b>value</b></p>
                 </div>
                 <div class="rounded metric-container">
-                    <p>ACTIVE RENTALS</p>
+                    <p>New this Month</p>
                     <p><b>value</b></p>                </div>
                 <div class="rounded metric-container">
-                    <p>LOW STOCK ITEMS</p>
+                    <p>Repeat Customers</p>
                     <p><b>value</b></p>                </div>
                 <div class="rounded metric-container">
-                    <p>PENDING ORDERS</p>
+                    <p>Top Customer</p>
                     <p><b>value</b></p>                </div>
             </div>
             <h3>Customer Directory</h3>
@@ -82,10 +84,10 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>TIME</th>
                             <th>CUSTOMER</th>
-                            <th>PHONE</th>
-                            <th>EMAIL</th>
+                            <th>ADDRESS</th>
+                            <th>PHONE NUMBER</th>
+                            <th>AMOUNT</th>
                             <th>STATUS</th>                        
                         </tr>
                     </thead>
@@ -100,7 +102,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="rounded custom-button" style="margin-top: 1rem;">
+            <div class="rounded custom-button">
                 <RouterLink to=""><b>+ Add customer</b></RouterLink>                
             </div>
         </div>

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
+// Main pages
 import Login from '../components/Login.vue';
 import Dashboard from '../components/Dashboard.vue'
 import Inventory from '../components/Inventory.vue'
@@ -8,6 +9,9 @@ import Orders from '../components/Orders.vue'
 import Customers from '../components/Customers.vue'
 import Reports from '../components/Reports.vue'
 
+// Fill up
+import InventoryForm from '../components/InventoryForm.vue';
+
 const routes = [
     { path: '/', name: 'login', component: Login },
     { path: '/dashboard', name: 'dashboard', component: Dashboard },
@@ -15,7 +19,8 @@ const routes = [
     { path: '/calendar', name: 'calendar', component: Calendar },
     { path: '/orders', name: 'orders', component: Orders },
     { path: '/customers', name: 'customers', component: Customers },
-    { path: '/reports', name: 'reports', component: Reports }
+    { path: '/reports', name: 'reports', component: Reports },
+    { path: '/inventory-form', name: 'inventory-form', component: InventoryForm}
 ];
 
 const router = createRouter({

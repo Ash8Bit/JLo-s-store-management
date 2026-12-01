@@ -47,7 +47,7 @@
         <div class="aside-bottom-container">
             <p>Signed in as: </p>
             <p>user</p>
-            <RouterLink to="/">Log out</RouterLink>
+            <RouterLink to="/">Sign out</RouterLink>
         </div>
     </div>
     <div class="page-container">
@@ -57,6 +57,7 @@
                 <h2>Orders & Rentals</h2>
                 <p>Overview - Transaction tracking</p>
             </div>
+            <div class="rounded admin">Admin</div>
         </div>
         <div class="page-content">
             <h3>Orders and Rental Tracking</h3>
@@ -86,7 +87,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="rounded custom-button" style="margin-top: 1rem;">
+            <div class="rounded custom-button">
                 <RouterLink to=""><b>+ Create order</b></RouterLink>                
             </div>   
         </div>
