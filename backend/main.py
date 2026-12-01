@@ -64,5 +64,54 @@ def login():
         },
     }), 200
 
+@app.route("/api/inventory")
+def inventory():
+    conn = None
+    items = []
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute("SELECT name, item_type, stock_qty, rental_state, channel_status FROM inventory")
+        items = cur.fetchall()
+        cur.close()
+    except psycopg2.Error as e:
+        print(f"Database error [{e.pgcode}]: {e.pgerror}")
+        return jsonify({"error": "Database error"}), 500
+    finally:
+        if conn:
+            conn.close()
+    return jsonify(items), 200
+
+@app.route("/api/calendar")
+def calendar():
+    conn = None
+    appointments = []
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute("""
+            SELECT a.id AS appointment_id,
+                a.scheduled_at,
+                a.appointment_type,
+                a.status,
+                c.full_name AS customer_name,
+                c.phone AS customer_phone,
+                i.name AS item_name,
+                i.asset_code
+            FROM appointments AS a
+            JOIN customers AS c ON a.customer_id = c.id
+            LEFT JOIN inventory AS i ON a.inventory_item_id = i.id
+            ORDER BY a.scheduled_at ASC;
+        """)
+        appointments = cur.fetchall()
+        cur.close()
+    except psycopg2.Error as e:
+        print(f"Database error [{e.pgcode}]: {e.pgerror}")
+        return jsonify({"error": "Database error"}), 500
+    finally:
+        if conn:
+            conn.close()
+    return jsonify(appointments), 200
+
 if __name__ == "__main__":
     app.run(debug=True)

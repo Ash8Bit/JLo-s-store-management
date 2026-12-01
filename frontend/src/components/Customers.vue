@@ -44,7 +44,7 @@
             <p>Keep customer details, purchases and rental history organized.</p>
             <div class="metric-wrapper">
                 <div class="rounded metric-container">
-                    <p>Customer ove</p>
+                    <p>Customer</p>
                     <p><b>value</b></p>
                 </div>
                 <div class="rounded metric-container">
