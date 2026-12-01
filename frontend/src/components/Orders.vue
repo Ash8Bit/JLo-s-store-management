@@ -65,9 +65,9 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>TIME</th>
                             <th>REFERENCE</th>
                             <th>CUSTOMER</th>
+                            <th>ITEM</th>
                             <th>TYPE</th>
                             <th>DUE DATE</th>
                             <th>STATUS</th>
@@ -75,9 +75,9 @@
                     </thead>
                     <tbody>
                         <tr v-for="item in items">
-                            <td>{{ item.created_at }}</td>
                             <td>{{ item.reference_code }}</td>
                             <td>{{ item.full_name }}</td>
+                            <td>{{ item.name }}</td>
                             <td>{{ item.order_type }}</td>
                             <td v-if="item.due_date === null">None</td>
                             <td v-else>{{ item.due_date }}</td>

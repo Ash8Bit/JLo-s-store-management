@@ -2,7 +2,7 @@ import os
 import psycopg2
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, redirect, url_for, redirect, request, session
+from flask import Flask, jsonify, request, session
 from flask_cors import CORS
 from psycopg2.extras import RealDictCursor
 from werkzeug.security import check_password_hash
@@ -121,16 +121,17 @@ def orders():
         conn = get_db_connection()
         cur = conn.cursor(cursor_factory=RealDictCursor)
         cur.execute(""" 
-            SELECT 
-                o.created_at,
-                o.reference_code,
-                o.order_type,
-                o.due_date,
-                o.status,
-                c.full_name
-            FROM orders AS o
-            JOIN customers as c ON o.customer_id = c.id 
-            ORDER BY o.due_date ASC;
+            SELECT
+                os.reference_code,
+                os.order_type,
+                os.due_date,
+                os.status,
+                co.full_name,
+                i.name
+            FROM order_items AS oi
+            JOIN orders AS os ON oi.order_id = os.id
+            JOIN customers AS co ON os.customer_id = co.id
+            JOIN inventory as i ON oi.inventory_item_id = i.id;
         """)
         orders = cur.fetchall()
         cur.close()
