@@ -113,5 +113,34 @@ def calendar():
             conn.close()
     return jsonify(appointments), 200
 
+@app.route("/api/orders")
+def orders():
+    conn = None
+    orders = []
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute(""" 
+            SELECT 
+                o.created_at,
+                o.reference_code,
+                o.order_type,
+                o.due_date,
+                o.status,
+                c.full_name
+            FROM orders AS o
+            JOIN customers as c ON o.customer_id = c.id 
+            ORDER BY o.due_date ASC;
+        """)
+        orders = cur.fetchall()
+        cur.close()
+    except psycopg2.Error as e:
+        print(f"Database error [{e.pgcode}]: {e.pgerror}")
+        return jsonify({"error": "Database error"}), 500
+    finally:
+        if conn:
+            conn.close()
+    return jsonify(orders), 200
+
 if __name__ == "__main__":
     app.run(debug=True)

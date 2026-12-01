@@ -1,5 +1,27 @@
 <script setup>
+    import { ref, onMounted } from 'vue';
     import { RouterLink } from 'vue-router';
+
+    const items = ref([]);
+    const loading = ref(true);
+    const error = ref(null);
+
+    onMounted(async () => {
+        try {
+            const response = await fetch("http://localhost:5000/api/orders");
+            if (!response.ok) {
+                throw new Error(`HTTP error: ${response.status}`); 
+            }
+            const data = await response.json();
+            items.value = Array.isArray(data) ? data : [data];
+        } catch (err) {
+            error.value = err.message;
+        } finally {
+            loading.value = false;
+        }
+    });
+
+    console.log(items)
 
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
@@ -46,22 +68,23 @@
                 <table>
                     <thead>
                         <tr>
+                            <th>TIME</th>
                             <th>REFERENCE</th>
                             <th>CUSTOMER</th>
-                            <th>ITEM</th>
                             <th>TYPE</th>
                             <th>DUE DATE</th>
                             <th>STATUS</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
+                        <tr v-for="item in items">
+                            <td>{{ item.created_at }}</td>
+                            <td>{{ item.reference_code }}</td>
+                            <td>{{ item.full_name }}</td>
+                            <td>{{ item.order_type }}</td>
+                            <td v-if="item.due_date === null">None</td>
+                            <td v-else>{{ item.due_date }}</td>
+                            <td>{{ item.status }}</td>
                         </tr>
                     </tbody>
                 </table>
