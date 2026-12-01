@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { RouterLink } from 'vue-router'
 
 const message = ref('Loading...')
 
@@ -13,12 +14,6 @@ onMounted(async () => {
     console.error(error)
   }
 })
-
-import Dashboard from './components/Dashboard.vue'
-import Inventory from './components/Inventory.vue'
-import Calendar from './components/Calendar.vue'
-import Orders from './components/Orders.vue'
-import Reports from './components/Reports.vue'
 </script>
 
 <template>
@@ -28,5 +23,5 @@ import Reports from './components/Reports.vue'
   <!-- <Inventory /> -->
   <!-- <Calendar /> -->
   <!-- <Orders /> -->
-  <Reports />
+  <RouterView></RouterView>
 </template>

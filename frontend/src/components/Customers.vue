@@ -1,6 +1,14 @@
 <script setup>
-import { ref } from 'vue'
-import burger from '../assets/burger.png'
+    import { RouterLink } from 'vue-router';
+
+    const toggle = () => {
+        const burgerBtn = document.getElementById("burger");
+        const menu = document.querySelector(".aside-container");
+
+        burgerBtn.addEventListener("click", () => {
+            menu.classList.toggle("is-open");
+        });
+    }
 </script>
 
 <template>
@@ -10,33 +18,33 @@ import burger from '../assets/burger.png'
                 <h1 class="highlighted">JLO'S STORE</h1>
                 <p>STORE MANAGEMENT</p>
             </li>
-            <li><a href=""><b>Dashboard</b></a></li>
-            <li><a href="">Inventory</a></li>
-            <li><a href="">Calendar</a></li>
-            <li><a href="">Orders</a></li>
-            <li><a href="">Customers</a></li>
-            <li><a href="">Reports</a></li>
+            <li><RouterLink to="/dashboard">Dashboard</RouterLink></li>
+            <li><RouterLink to="/inventory">Inventory</RouterLink></li>
+            <li><RouterLink to="/calendar">Calendar</RouterLink></li>
+            <li><RouterLink to="/orders">Orders</RouterLink></li>
+            <li><b>Customers</b></li>
+            <li><RouterLink to="/reports">Reports</RouterLink></li>
         </ul>
         <div class="aside-bottom-container">
             <p>Signed in as: </p>
             <p>user</p>
-            <a href="">Log out</a>
+            <RouterLink to="/">Log out</RouterLink>
         </div>
     </div>
     <div class="page-container">
         <div class="squared header-container">
-            <img :src="burger" id="burger" alt="burger menu" />
+            <button @click="toggle" id="burger">☰</button>
             <div>
-                <h2>Dashboard</h2>
-                <p>Overview - Store operation</p>
+                <h2>Customer Profiles</h2>
+                <p>Overview - Customer info</p>
             </div>
         </div>
         <div class="page-content">
-            <h3>Good morning, JLo</h3>
-            <p>Heres today's update</p>
+            <h3>Customer Overview</h3>
+            <p>Keep customer details, purchases and rental history organized.</p>
             <div class="metric-wrapper">
                 <div class="rounded metric-container">
-                    <p>RETAIL SALES TODAY</p>
+                    <p>Customer ove</p>
                     <p><b>value</b></p>
                 </div>
                 <div class="rounded metric-container">
@@ -49,38 +57,16 @@ import burger from '../assets/burger.png'
                     <p>PENDING ORDERS</p>
                     <p><b>value</b></p>                </div>
             </div>
-            <h3>Attention Needed</h3>
-            <p>Important update from inventory and rental operations</p>
+            <h3>Customer Directory</h3>
+            <p>Customer list.</p>
             <div class="rounded table-wrapper">
                 <table>
                     <thead>
                         <tr>
-                            <th>ALERT</th>
-                            <th>ITEM / CUSTOMER</th>
-                            <th>STATUS</th>
-                            <th>ACTION</th>                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <h3>Recent Activities</h3>
-            <p>Latest transaction</p>
-            <div class="rounded table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>TRANSACTION</th>
                             <th>CUSTOMER</th>
-                            <th>TYPE</th>
-                            <th>DATE</th>
-                            <th>TOTAL</th>
+                            <th>DETAILS</th>
+                            <th>AMOUNT</th>
+                            <th>STATUS</th>                        
                         </tr>
                     </thead>
                     <tbody>
@@ -89,12 +75,13 @@ import burger from '../assets/burger.png'
                             <td>data</td>
                             <td>data</td>
                             <td>data</td>
-                            <td>data</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
-            <a href="" class="rounded custom-button"><b>Export report</b></a>
+            <div class="rounded custom-button" style="margin-top: 1rem;">
+                <RouterLink to=""><b>+ Add customer</b></RouterLink>                
+            </div>
         </div>
     </div>
 </template>

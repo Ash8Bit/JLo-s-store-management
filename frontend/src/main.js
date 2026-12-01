@@ -1,13 +1,8 @@
-import { createApp } from 'vue'
-import './style.css'
-import App from './App.vue'
+import { createApp } from 'vue';
+import './style.css';
+import App from './App.vue';
+import router from './router';
 
-createApp(App).mount('#app')
-
-const burgerBtn = document.getElementById("burger")
-const menu = document.querySelector(".aside-container");
-
-burgerBtn.addEventListener("click", () => {
-    menu.classList.toggle("is-open");
-});
-
+const app = createApp(App);
+app.use(router);
+app.mount('#app');

@@ -1,6 +1,14 @@
 <script setup>
-import { ref } from 'vue'
-import burger from '../assets/burger.png'
+    import { RouterLink } from 'vue-router';
+
+    const toggle = () => {
+        const burgerBtn = document.getElementById("burger");
+        const menu = document.querySelector(".aside-container");
+
+        burgerBtn.addEventListener("click", () => {
+            menu.classList.toggle("is-open");
+        });
+    }
 </script>
 
 <template>
@@ -10,22 +18,22 @@ import burger from '../assets/burger.png'
                 <h1 class="highlighted">JLO'S STORE</h1>
                 <p>STORE MANAGEMENT</p>
             </li>
-            <li><a href=""><b>Dashboard</b></a></li>
-            <li><a href="">Inventory</a></li>
-            <li><a href="">Calendar</a></li>
-            <li><a href="">Orders</a></li>
-            <li><a href="">Customers</a></li>
-            <li><a href="">Reports</a></li>
+            <li><b>Dashboard</b></li>
+            <li><RouterLink to="/inventory">Inventory</RouterLink></li>
+            <li><RouterLink to="/calendar">Calendar</RouterLink></li>
+            <li><RouterLink to="/orders">Orders</RouterLink></li>
+            <li><RouterLink to="/customers">Customers</RouterLink></li>
+            <li><RouterLink to="/reports">Reports</RouterLink></li>
         </ul>
         <div class="aside-bottom-container">
             <p>Signed in as: </p>
             <p>user</p>
-            <a href="">Log out</a>
+            <RouterLink to="/">Log out</RouterLink>
         </div>
     </div>
     <div class="page-container">
         <div class="squared header-container">
-            <img :src="burger" id="burger" alt="burger menu" />
+            <button @click="toggle" id="burger">☰</button>
             <div>
                 <h2>Dashboard</h2>
                 <p>Overview - Store operation</p>
@@ -94,7 +102,9 @@ import burger from '../assets/burger.png'
                     </tbody>
                 </table>
             </div>
-            <a href="" class="rounded custom-button"><b>Export report</b></a>
+            <div class="rounded custom-button" style="margin-top: 1rem;">
+                <RouterLink to=""><b>Export report</b></RouterLink>                
+            </div>   
         </div>
     </div>
 </template>
