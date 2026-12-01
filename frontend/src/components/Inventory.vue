@@ -1,5 +1,27 @@
 <script setup>
+    import { ref, onMounted } from 'vue';
     import { RouterLink } from 'vue-router';
+
+    const items = ref([]);
+    const loading = ref(true);
+    const error = ref(null);
+
+    onMounted(async () => {
+        try {
+            const response = await fetch("http://localhost:5000/api/inventory");
+            if (!response.ok) {
+                throw new Error(`HTTP error: ${response.status}`); 
+            }
+            const data = await response.json();
+            items.value = Array.isArray(data) ? data : [data];
+        } catch (err) {
+            error.value = err.message;
+        } finally {
+            loading.value = false;
+        }
+    });
+
+    console.log(items)
 
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
@@ -54,12 +76,12 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
+                        <tr v-for="item in items">
+                            <td>{{item.name}}</td>
+                            <td>{{item.item_type}}</td>
+                            <td>{{item.stock_qty}}</td>
+                            <td>{{item.rental_state}}</td>
+                            <td>{{item.channel_status}}</td>
                         </tr>
                     </tbody>
                 </table>

@@ -9,7 +9,6 @@
             menu.classList.toggle("is-open");
         });
     }
-    console.log(data)
 </script>
 
 <template>
