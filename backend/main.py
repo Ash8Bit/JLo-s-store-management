@@ -285,7 +285,59 @@ def customers():
 
     if not user_id or not user_name:
         return jsonify({"error": "Authentication required."}), 401
-    
+
+    conn = None
+    customers = []
+    total_customers = 0
+    new_this_month = 0
+    repeat_customers = 0
+    top_customer = ""
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute("""
+            SELECT cs.full_name, cs.address, cs.phone_number, os.total_amount, cs.status FROM orders AS os
+            JOIN customers AS cs ON os.customer_id = cs.id;
+        """)
+        customers = cur.fetchall()
+
+        cur.execute("SELECT COUNT(*) FROM customers")
+        total_customers = cur.fetchone()
+
+        cur.execute("""
+            SELECT COUNT(*) 
+            FROM customers
+            WHERE DATE_TRUNC('month', created_at) = DATE_TRUNC('month', CURRENT_DATE);
+        """)
+        new_this_month = cur.fetchone()
+
+        cur.execute("""
+            SELECT COUNT(*) 
+            FROM (
+                SELECT customer_id
+                FROM orders
+                WHERE customer_id IS NOT NULL
+                AND status != 'Cancelled'
+                GROUP BY customer_id
+                HAVING COUNT(id) > 1
+            );
+        """)
+        repeat_customers = cur.fetchone()
+
+        cur.execute("""
+            SELECT cs.full_name, os.total_amount FROM orders AS os
+            JOIN customers AS cs ON os.customer_id = cs.id ORDER BY os.total_amount DESC;
+        """)
+        top_customer = cur.fetchone()
+
+        cur.close()
+    except psycopg2.Error as e:
+        print(f"Database error [{e.pgcode}]: {e.pgerror}")
+        return jsonify({"error": "Database error"}), 500
+    finally:
+        if conn:
+            conn.close()
+                
     return jsonify({
         "message": "Request successful.",
         "user": {
@@ -293,6 +345,13 @@ def customers():
             "name": user_name,
             "role": user_role
         },
+        "metrics": {
+            "total_customers": total_customers['count'],
+            "new_this_month": new_this_month['count'],
+            "repeat_customer": repeat_customers['count'],
+            "top_customer": top_customer
+        },
+        "customers": customers
     }), 200
 
 @app.get("/api/reports")
