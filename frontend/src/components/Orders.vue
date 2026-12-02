@@ -1,21 +1,29 @@
 <script setup>
     import { ref, onMounted } from 'vue';
-    import { RouterLink } from 'vue-router';
+    import { RouterLink, useRouter } from 'vue-router';
 
-    const items = ref([]);
+    const router = useRouter();
+
+    const user = ref(null);
+    const orders = ref([]);
     const loading = ref(true);
     const error = ref(null);
 
     onMounted(async () => {
         try {
-            const response = await fetch("http://localhost:5000/api/orders");
+            const response = await fetch("http://localhost:5000/api/orders", {
+                method: "GET",
+                credentials: "include"
+            });
             if (!response.ok) {
                 throw new Error(`HTTP error: ${response.status}`); 
             }
             const data = await response.json();
-            items.value = Array.isArray(data) ? data : [data];
+            user.value = data.user;
+            orders.value = Array.isArray(data.orders) ? data.orders : [data.orders];
         } catch (err) {
             error.value = err.message;
+            router.push('/');
         } finally {
             loading.value = false;
         }
@@ -46,7 +54,7 @@
         </ul>
         <div class="aside-bottom-container">
             <p>Signed in as: </p>
-            <p>user</p>
+            <p>{{user?.name}}</p>
             <RouterLink to="/">Sign out</RouterLink>
         </div>
     </div>
@@ -56,7 +64,8 @@
                 <h2>Orders & Rentals</h2>
                 <p>Overview - Transaction tracking</p>
             </div>
-            <div class="rounded admin">Admin</div>
+            <div v-if="user?.role === 'admin'" class="rounded admin">Admin</div>
+            <div v-else class="rounded staff">Staff</div>
             <button @click="toggle" id="burger">☰</button>
         </div>
         <div class="page-content">
@@ -75,14 +84,14 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="item in items">
-                            <td>{{ item.reference_code }}</td>
-                            <td>{{ item.full_name }}</td>
-                            <td>{{ item.name }}</td>
-                            <td>{{ item.order_type }}</td>
-                            <td v-if="item.due_date === null">None</td>
-                            <td v-else>{{ item.due_date }}</td>
-                            <td>{{ item.status }}</td>
+                        <tr v-for="order in orders">
+                            <td>{{ order.reference_code }}</td>
+                            <td>{{ order.full_name }}</td>
+                            <td>{{ order.name }}</td>
+                            <td>{{ order.order_type }}</td>
+                            <td v-if="order.due_date === null">None</td>
+                            <td v-else>{{ order.due_date }}</td>
+                            <td>{{ order.status }}</td>
                         </tr>
                     </tbody>
                 </table>

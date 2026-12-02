@@ -247,6 +247,26 @@ def orders():
     if not user_id or not user_name:
         return jsonify({"error": "Authentication required."}), 401
     
+    conn = None
+    orders = []
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute("""
+            SELECT os.reference_code, cs.full_name, i.name, os.order_type, os.due_date, os.status FROM order_items AS oi
+            JOIN inventory_items AS i ON oi.inventory_item_id = i.id
+            JOIN orders AS os ON oi.order_id = os.id
+            JOIN customers AS cs ON os.customer_id = cs.id;
+        """)
+        orders = cur.fetchall()
+        cur.close()
+    except psycopg2.Error as e:
+        print(f"Database error [{e.pgcode}]: {e.pgerror}")
+        return jsonify({"error": "Database error"}), 500
+    finally:
+        if conn:
+            conn.close()
+
     return jsonify({
         "message": "Request successful.",
         "user": {
@@ -254,6 +274,7 @@ def orders():
             "name": user_name,
             "role": user_role
         },
+        "orders": orders
     }), 200
 
 @app.get("/api/customers")

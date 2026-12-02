@@ -66,7 +66,8 @@
                 <h2>Rental Calendar</h2>
                 <p>Overview - Appointments</p>
             </div>
-            <div class="rounded admin">Admin</div>
+            <div v-if="user?.role === 'admin'" class="rounded admin">Admin</div>
+            <div v-else class="rounded staff">Staff</div>
             <button @click="toggle" id="burger">☰</button>
         </div>
         <div class="page-content">
