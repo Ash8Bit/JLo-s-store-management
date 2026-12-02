@@ -78,8 +78,6 @@ def dashboard():
     user_name = session.get("user_name")
     user_role = session.get("user_role")
 
-    print(user_id, user_name, user_role)
-
     if not user_id or not user_name:
         return jsonify({"error": "Authentication required."}), 401
     
@@ -91,6 +89,42 @@ def dashboard():
                 "name": user_name,
                 "role": user_role
             },
+        }
+    ), 200
+
+@app.get("/api/inventory")
+def inventory():
+    user_id = session.get("user_id")
+    user_name = session.get("user_name")
+    user_role = session.get("user_role")
+
+    if not user_id or not user_name:
+        return jsonify({"error": "Authentication required."}), 401
+
+    conn = None
+    items = []
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute("SELECT * FROM inventory_items")
+        items = cur.fetchall()
+        cur.close()
+    except psycopg2.Error as e:
+        print(f"Database error [{e.pgcode}]: {e.pgerror}")
+        return jsonify({"error": "Database error"}), 500
+    finally:
+        if conn:
+            conn.close()
+    
+    return jsonify(
+        {
+            "message": "Request successful.",
+            "user": {
+                "id": user_id,
+                "name": user_name,
+                "role": user_role
+            },
+            "list": items
         }
     ), 200
 
