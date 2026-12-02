@@ -51,11 +51,6 @@ input[type="password"] {
     background-color: #6d263d;
 }
 
-#burger {
-    width: 48px;
-    height: 48px;
-}
-
 .highlighted {
     color: var(--bg-color3);
 }
@@ -134,11 +129,10 @@ input[type="password"] {
         gap: 0.5rem;
         justify-content: space-between;
         #burger {
+            width: 48px;
+            height: 48px;
             color: var(--p2-color);
             font-size: 32px;
-            position: fixed;
-            right: 0;
-            margin-right: 1rem;
             display: none;
         }
         div>h2 {
@@ -220,6 +214,15 @@ input[type="password"] {
 /* For android */
 
 @media (max-width: 480px) {
+    h2 {
+        font-size: 18px;
+    }
+    h3 {
+        font-size: 14px;
+    }
+    p:not(.aside-container p) {
+        font-size: 12px;
+    }
     .reports-wrapper {
         flex-direction: column;
         .reports-container {
@@ -248,9 +251,10 @@ input[type="password"] {
         width: 100%;
         .header-container {
             background-color: var(--bg-color2);
-            padding: 0 1rem;
+            padding: 0 0.75rem;
             #burger {
-                display: block;
+                margin-left: 0.58rem;
+                display: inline-block;
             }
             div>h2 {
                 margin-top: 0.5rem;
@@ -264,6 +268,7 @@ input[type="password"] {
         }
     }
     table {
+        font-size: 12px;
         width: 480px;
     }
     .metric-wrapper {

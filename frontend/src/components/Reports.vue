@@ -33,12 +33,12 @@
     </div>
     <div class="page-container">
         <div class="squared header-container">
-            <button @click="toggle" id="burger">☰</button>
             <div>
                 <h2>Reports</h2>
                 <p>Overview - Business performance</p>
             </div>
             <div class="rounded admin">Admin</div>
+            <button @click="toggle" id="burger">☰</button>
         </div>
         <div class="page-content">
             <h3>Business Reports</h3>

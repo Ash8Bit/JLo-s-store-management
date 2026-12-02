@@ -5,7 +5,9 @@
     const router = useRouter();
 
     const user = ref(null);
-    const tokens = ref([]);
+    const metrics = ref(null);
+    const attentions = ref([]);
+    const activities = ref([])
     const loading = ref(true);
     const error = ref(null);
 
@@ -20,7 +22,9 @@
             }
             const data = await response.json();
             user.value = data.user;
-            tokens.value = Array.isArray(data) ? data : [data];
+            metrics.value = data.metrics;
+            attentions.value = Array.isArray(data.attention) ? data.attention : [data.attention];
+            activities.value = Array.isArray(data.activities) ? data.activities : [data.activities];
         } catch (err) {
             error.value = err.message;
             router.push('/');
@@ -28,6 +32,8 @@
             loading.value = false;
         }
     });
+
+    console.log(metrics)
 
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
@@ -61,13 +67,13 @@
     </div>
     <div class="page-container">
         <div class="squared header-container">
-            <button @click="toggle" id="burger">☰</button>
             <div>
                 <h2>Dashboard</h2>
                 <p>Overview - Store operation</p>
             </div>
             <div v-if="user?.role === 'admin'" class="rounded admin">Admin</div>
             <div v-else class="rounded staff">Staff</div>
+            <button @click="toggle" id="burger">☰</button>
         </div>
         
         <div class="page-content">
@@ -76,17 +82,29 @@
             <div class="metric-wrapper">
                 <div class="rounded metric-container">
                     <p>RETAIL SALES TODAY</p>
-                    <p><b>value</b></p>
+                    <p>
+                        <b v-if="metrics?.retail_sales_today">{{metrics?.retail_sales_today}}</b>
+                        <b v-else>0</b>
+                    </p>
                 </div>
                 <div class="rounded metric-container">
                     <p>ACTIVE RENTALS</p>
-                    <p><b>value</b></p>                </div>
+                    <p>
+                        <b v-if="metrics?.active_rentals">{{metrics?.active_rentals}}</b>
+                        <b v-else>0</b>
+                    </p>                </div>
                 <div class="rounded metric-container">
                     <p>LOW STOCK ITEMS</p>
-                    <p><b>value</b></p>                </div>
+                    <p>
+                        <b v-if="metrics?.low_stock_items">{{metrics?.low_stock_items}}</b>
+                        <b v-else>0</b>
+                    </p>                </div>
                 <div class="rounded metric-container">
                     <p>PENDING ORDERS</p>
-                    <p><b>value</b></p>                </div>
+                    <p>
+                        <b v-if="metrics?.pending_orders">{{metrics?.pending_orders}}</b>
+                        <b v-else>0</b>
+                    </p>                </div>
             </div>
             <h3>Attention Needed</h3>
             <p>Important update from inventory and rental operations</p>
@@ -100,10 +118,10 @@
                             <th>ACTION</th>                        </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
+                        <tr v-for="attention in attentions">
+                            <td>{{ attention.reference_code }}</td>
+                            <td>{{ attention.name }}</td>
+                            <td>{{ attention.status }}</td>
                             <td>data</td>
                         </tr>
                     </tbody>
@@ -118,17 +136,18 @@
                             <th>TRANSACTION</th>
                             <th>CUSTOMER</th>
                             <th>TYPE</th>
-                            <th>DATE</th>
+                            <th>DUE DATE</th>
                             <th>TOTAL</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
-                            <td>data</td>
+                        <tr v-for="activity in activities">
+                            <td>{{activity.reference_code}}</td>
+                            <td>{{activity.full_name}}</td>
+                            <td>{{activity.order_type}}</td>
+                            <td v-if="activities?.due_date">{{activity.due_date}}</td>
+                            <td v-else>None</td>
+                            <td>₱{{activity.total_amount}}</td>
                         </tr>
                     </tbody>
                 </table>

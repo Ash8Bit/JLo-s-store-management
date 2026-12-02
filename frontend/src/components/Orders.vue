@@ -52,12 +52,12 @@
     </div>
     <div class="page-container">
         <div class="squared header-container">
-            <button @click="toggle" id="burger">☰</button>
             <div>
                 <h2>Orders & Rentals</h2>
                 <p>Overview - Transaction tracking</p>
             </div>
             <div class="rounded admin">Admin</div>
+            <button @click="toggle" id="burger">☰</button>
         </div>
         <div class="page-content">
             <h3>Orders and Rental Tracking</h3>

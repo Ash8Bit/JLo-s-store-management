@@ -81,16 +81,78 @@ def dashboard():
     if not user_id or not user_name:
         return jsonify({"error": "Authentication required."}), 401
     
-    return jsonify(
-        {
-            "message": "Request successful.",
-            "user": {
-                "id": user_id,
-                "name": user_name,
-                "role": user_role
-            },
-        }
-    ), 200
+    conn = None
+    retail_sales_today = 0
+    active_rentals = 0
+    low_stock_items = 0
+    pending_orders = 0
+    attention_list = []
+    activity_list = []
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+
+        cur.execute("""
+            SELECT 
+            SUM(total_amount) 
+            FROM orders 
+            WHERE order_type = 'retail' AND DATE(created_at) = CURRENT_DATE;
+        """)
+        retail_sales_today = cur.fetchone()
+
+        cur.execute("SELECT COUNT(*) FROM orders WHERE status = 'Active Rental'")
+        active_rentals = cur.fetchone()
+
+        cur.execute("SELECT COUNT(*) FROM inventory_items WHERE available_qty <= low_stock_threshold")
+        low_stock_items = cur.fetchone()
+
+        cur.execute("SELECT COUNT(*) FROM orders WHERE status = 'Pending'")
+        pending_orders = cur.fetchone()
+
+        cur.execute("""
+            SELECT 
+                i.name, 
+                os.status, 
+                os.reference_code, 
+                os.created_at 
+            FROM order_items AS oi
+            JOIN orders AS os ON oi.inventory_item_id = os.id
+            JOIN inventory_items AS i ON oi.inventory_item_id = i.id
+            WHERE i.available_qty <= i.low_stock_threshold AND os.status = 'Overdue';
+        """)
+        attention_list = cur.fetchall()
+
+        cur.execute("""
+            SELECT 
+                os.reference_code, 
+                os.order_type, 
+                c.full_name, 
+                os.due_date, 
+                os.total_amount 
+            FROM orders AS os
+            JOIN customers AS c ON os.customer_id = c.id;
+        """)
+        activity_list = cur.fetchall()
+
+        cur.close()
+    except psycopg2.Error as e:
+        print(f"Database error [{e.pgcode}]: {e.pgerror}")
+        return jsonify({"error": "Database error"}), 500
+    finally:
+        if conn:
+            conn.close()
+
+    return jsonify({
+        "message": "Request successful.",
+        "metrics": {
+            "retail_sales_today": retail_sales_today['sum'],
+            "active_rentals": active_rentals['count'],
+            "low_stock_items": low_stock_items['count'],
+            "pending_orders": pending_orders['count']
+        },
+        "attention": attention_list,
+        "activities": activity_list
+    }), 200
 
 @app.get("/api/inventory")
 def inventory():
@@ -127,6 +189,19 @@ def inventory():
             "list": items
         }
     ), 200
+
+@app.get("/api/calendar")
+def calendar():
+    user_id = session.get("user_id")
+    user_name = session.get("user_name")
+    user_role = session.get("user_role")
+
+    if not user_id or not user_name:
+        return jsonify({"error": "Authentication required."}), 401
+    
+    return jsonify({
+        "message": "Request successful."
+    }), 200
 
 if __name__ == "__main__":
     app.run(debug=True)

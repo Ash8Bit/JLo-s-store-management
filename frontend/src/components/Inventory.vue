@@ -29,8 +29,6 @@
         }
     });
 
-    console.log(items)
-
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
         const menu = document.querySelector(".aside-container");
@@ -63,13 +61,13 @@
     </div>
     <div class="page-container">
         <div class="squared header-container">
-            <button @click="toggle" id="burger">☰</button>
             <div>
                 <h2>Inventory</h2>
                 <p>Overview - Inventory management</p>
             </div>
             <div v-if="user?.role === 'admin'" class="rounded admin">Admin</div>
             <div v-else class="rounded staff">Staff</div>
+            <button @click="toggle" id="burger">☰</button>
         </div>
         <div class="page-content">
             <h3>Inventory Management</h3>
