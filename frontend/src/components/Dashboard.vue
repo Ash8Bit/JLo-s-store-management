@@ -1,5 +1,33 @@
 <script setup>
-    import { RouterLink } from 'vue-router';
+    import { ref, onMounted } from 'vue';
+    import { RouterLink, useRouter } from 'vue-router';
+
+    const router = useRouter();
+
+    const user = ref(null);
+    const tokens = ref([]);
+    const loading = ref(true);
+    const error = ref(null);
+
+    onMounted(async () => {
+        try {
+            const response = await fetch("http://localhost:5000/api/dashboard", {
+                method: "GET",
+                credentials: "include"
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP error: ${response.status}`); 
+            }
+            const data = await response.json();
+            user.value = data.user;
+            tokens.value = Array.isArray(data) ? data : [data];
+        } catch (err) {
+            error.value = err.message;
+            router.push('/');
+        } finally {
+            loading.value = false;
+        }
+    });
 
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
@@ -27,7 +55,7 @@
         </ul>
         <div class="aside-bottom-container">
             <p>Signed in as: </p>
-            <p>user</p>
+            <p>{{user?.name}}</p> 
             <RouterLink to="/">Sign out</RouterLink>
         </div>
     </div>
@@ -38,8 +66,10 @@
                 <h2>Dashboard</h2>
                 <p>Overview - Store operation</p>
             </div>
-            <div class="rounded admin">Admin</div>
+            <div v-if="user?.role === 'admin'" class="rounded admin">Admin</div>
+            <div v-else class="rounded staff">Staff</div>
         </div>
+        
         <div class="page-content">
             <h3>Good morning, JLo</h3>
             <p>Heres today's update</p>

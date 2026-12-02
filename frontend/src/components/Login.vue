@@ -39,7 +39,6 @@
             if (data.token) {
                 localStorage.setItem('auth_token', data.token);
             }
-            console.log(data)
             router.push('/dashboard');
         } catch (err) {
             errorMessage.value = 'Unable to connect to the server.';
