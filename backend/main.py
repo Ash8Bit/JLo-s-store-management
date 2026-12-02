@@ -150,6 +150,11 @@ def dashboard():
             "low_stock_items": low_stock_items['count'],
             "pending_orders": pending_orders['count']
         },
+        "user": {
+            "id": user_id,
+            "name": user_name,
+            "role": user_role
+        },
         "attention": attention_list,
         "activities": activity_list
     }), 200
@@ -199,8 +204,92 @@ def calendar():
     if not user_id or not user_name:
         return jsonify({"error": "Authentication required."}), 401
     
+    conn = None
+    appointments = []
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        cur.execute("""
+            SELECT 
+                cs.full_name, 
+                i.name, 
+                ap.appointment_date, 
+                ap.status 
+            FROM appointments AS ap
+            JOIN customers AS cs ON ap.customer_id = cs.id
+            JOIN inventory_items AS i ON ap.inventory_item_id = i.id;
+        """)
+        appointments = cur.fetchall()
+        cur.close()
+    except psycopg2.Error as e:
+        print(f"Database error [{e.pgcode}]: {e.pgerror}")
+        return jsonify({"error": "Database error"}), 500
+    finally:
+        if conn:
+            conn.close()
+
     return jsonify({
-        "message": "Request successful."
+        "message": "Request successful.",
+        "user": {
+            "id": user_id,
+            "name": user_name,
+            "role": user_role
+        },
+        "appointments": appointments
+    }), 200
+
+@app.get("/api/orders")
+def orders():
+    user_id = session.get("user_id")
+    user_name = session.get("user_name")
+    user_role = session.get("user_role")
+
+    if not user_id or not user_name:
+        return jsonify({"error": "Authentication required."}), 401
+    
+    return jsonify({
+        "message": "Request successful.",
+        "user": {
+            "id": user_id,
+            "name": user_name,
+            "role": user_role
+        },
+    }), 200
+
+@app.get("/api/customers")
+def customers():
+    user_id = session.get("user_id")
+    user_name = session.get("user_name")
+    user_role = session.get("user_role")
+
+    if not user_id or not user_name:
+        return jsonify({"error": "Authentication required."}), 401
+    
+    return jsonify({
+        "message": "Request successful.",
+        "user": {
+            "id": user_id,
+            "name": user_name,
+            "role": user_role
+        },
+    }), 200
+
+@app.get("/api/reports")
+def reports():
+    user_id = session.get("user_id")
+    user_name = session.get("user_name")
+    user_role = session.get("user_role")
+
+    if not user_id or not user_name:
+        return jsonify({"error": "Authentication required."}), 401
+    
+    return jsonify({
+        "message": "Request successful.",
+        "user": {
+                "id": user_id,
+                "name": user_name,
+                "role": user_role
+            },
     }), 200
 
 if __name__ == "__main__":

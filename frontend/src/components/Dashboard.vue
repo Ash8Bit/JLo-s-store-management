@@ -32,9 +32,7 @@
             loading.value = false;
         }
     });
-
-    console.log(metrics)
-
+    
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
         const menu = document.querySelector(".aside-container");
@@ -115,14 +113,13 @@
                             <th>ALERT</th>
                             <th>ITEM / CUSTOMER</th>
                             <th>STATUS</th>
-                            <th>ACTION</th>                        </tr>
+                        </tr>
                     </thead>
                     <tbody>
                         <tr v-for="attention in attentions">
                             <td>{{ attention.reference_code }}</td>
                             <td>{{ attention.name }}</td>
                             <td>{{ attention.status }}</td>
-                            <td>data</td>
                         </tr>
                     </tbody>
                 </table>

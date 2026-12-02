@@ -1,25 +1,35 @@
 <script setup>
     import { ref, onMounted } from 'vue';
-    import { RouterLink } from 'vue-router';
+    import { RouterLink, useRouter } from 'vue-router';
 
-    const items = ref([]);
+    const router = useRouter();
+
+    const user = ref(null);
+    const appointments = ref([])
     const loading = ref(true);
     const error = ref(null);
 
     onMounted(async () => {
         try {
-            const response = await fetch("http://localhost:5000/api/calendar");
+            const response = await fetch("http://localhost:5000/api/calendar", {
+                method: "GET",
+                credentials: "include"
+            });
             if (!response.ok) {
                 throw new Error(`HTTP error: ${response.status}`); 
             }
             const data = await response.json();
-            items.value = Array.isArray(data) ? data : [data];
+            console.log(data)
+            user.value = data.user;
+            appointments.value = Array.isArray(data.appointments) ? data.appointments : [data.appointments];
         } catch (err) {
             error.value = err.message;
+            router.push('/');
         } finally {
             loading.value = false;
         }
     });
+
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
         const menu = document.querySelector(".aside-container");
@@ -46,7 +56,7 @@
         </ul>
         <div class="aside-bottom-container">
             <p>Signed in as: </p>
-            <p>user</p>
+            <p>{{user?.name}}</p>
             <RouterLink to="/">Sign out</RouterLink>
         </div>
     </div>
@@ -73,11 +83,11 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="item in items">
-                            <td>{{ item.customer_name }}</td>
-                            <td>{{ item.item_name }}</td>
-                            <td>{{ item.scheduled_at }}</td>
-                            <td>{{ item.status }}</td>
+                        <tr v-for="appointment in appointments">
+                            <td>{{ appointment.full_name }}</td>
+                            <td>{{ appointment.name }}</td>
+                            <td>{{ appointment.appointment_date }}</td>
+                            <td>{{ appointment.status }}</td>
                         </tr>
                     </tbody>
                 </table>
