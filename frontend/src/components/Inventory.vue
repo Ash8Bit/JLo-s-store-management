@@ -96,7 +96,7 @@
             </div>
             <p>Inventory rules: retail products use aggregate SKU quantities; rental items use individual asset IDs and date-based availability.</p>
             <div class="rounded custom-button">
-                <RouterLink to="inventory-form"><b>+ Add item</b></RouterLink>                
+                <RouterLink to=""><b>Export Report</b></RouterLink>                
             </div>           
         </div>
     </div>

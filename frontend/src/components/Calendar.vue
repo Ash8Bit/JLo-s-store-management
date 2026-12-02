@@ -19,7 +19,6 @@
                 throw new Error(`HTTP error: ${response.status}`); 
             }
             const data = await response.json();
-            console.log(data)
             user.value = data.user;
             appointments.value = Array.isArray(data.appointments) ? data.appointments : [data.appointments];
         } catch (err) {
@@ -94,7 +93,7 @@
                 </table>
             </div>
             <div class="rounded custom-button">
-                <RouterLink to=""><b>+ Schedule appointment</b></RouterLink>                
+                <RouterLink to=""><b>Export Report</b></RouterLink>                
             </div>   
         </div>
     </div>

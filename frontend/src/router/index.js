@@ -2,15 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router';
 
 // Main pages
 import Login from '../components/Login.vue';
-import Dashboard from '../components/Dashboard.vue'
-import Inventory from '../components/Inventory.vue'
-import Calendar from '../components/Calendar.vue'
-import Orders from '../components/Orders.vue'
-import Customers from '../components/Customers.vue'
-import Reports from '../components/Reports.vue'
-
-// Fill up
-import InventoryForm from '../components/InventoryForm.vue';
+import Dashboard from '../components/Dashboard.vue';
+import Inventory from '../components/Inventory.vue';
+import Calendar from '../components/Calendar.vue';
+import Orders from '../components/Orders.vue';
+import Customers from '../components/Customers.vue';
+import Reports from '../components/Reports.vue';
+import Form from '../components/Form.vue';
 
 const routes = [
     { path: '/', name: 'login', component: Login },
@@ -20,7 +18,17 @@ const routes = [
     { path: '/orders', name: 'orders', component: Orders },
     { path: '/customers', name: 'customers', component: Customers },
     { path: '/reports', name: 'reports', component: Reports },
-    { path: '/inventory-form', name: 'inventory-form', component: InventoryForm}
+    { path: '/form', name: 'form', component: Form },
+    {
+        path: '/inventory/add',
+        component: Form,
+        meta: { schema: 'inventory_items', endpoint: '/api/inventory' }
+    },
+    {
+        path: '/customers/add',
+        component: Form,
+        meta: { schema: 'customers', endpoint: '/api/customers' }
+    }
 ];
 
 const router = createRouter({

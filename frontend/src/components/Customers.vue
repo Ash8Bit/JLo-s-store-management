@@ -30,8 +30,7 @@
             loading.value = false;
         }
     });
-    console.log(metrics)
-
+    
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
         const menu = document.querySelector(".aside-container");
@@ -130,7 +129,7 @@
                 </table>
             </div>
             <div class="rounded custom-button">
-                <RouterLink to=""><b>+ Add customer</b></RouterLink>                
+                <RouterLink to=""><b>Export Report</b></RouterLink>                
             </div>
         </div>
     </div>

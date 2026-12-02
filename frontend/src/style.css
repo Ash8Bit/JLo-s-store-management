@@ -98,7 +98,6 @@ input[type="password"] {
 
 /* containers */
 
-/* main containers */
 #app {
     display: flex;
     width: 100vw;
@@ -114,6 +113,17 @@ input[type="password"] {
     .aside-bottom-container {
         bottom: 0;
         margin: 2.5rem;
+    }
+}
+
+.form-card {
+    width: 50%;
+    margin: auto;
+    background-color: var(--bg-color2);
+    padding: 2rem;
+    input {
+        padding: 0.75rem;
+        margin: 1rem 0;
     }
 }
 
@@ -222,6 +232,9 @@ input[type="password"] {
     }
     p:not(.aside-container p) {
         font-size: 12px;
+    }
+    .form-card {
+        width: 75%;
     }
     .reports-wrapper {
         flex-direction: column;

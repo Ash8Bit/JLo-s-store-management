@@ -17,11 +17,7 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = False
 #os.getenv("FLASK_ENV") == "production"
 
-CORS(
-    app, 
-    resources={r"/api/*": {"origins": ["http://localhost:5173", "http://127.0.0.1:5173"]}},
-    supports_credentials=True
-)
+CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
 
 def get_db_connection():
     database_url = os.getenv("DATABASE_URL")
@@ -44,8 +40,10 @@ def login():
     try:
         conn = get_db_connection()
         cur = conn.cursor(cursor_factory=RealDictCursor)
+
         cur.execute("SELECT id, username, password_hash, role FROM users WHERE LOWER(username) = %s", (identifier,))
         user = cur.fetchone()
+
         cur.close()
     except psycopg2.Error as e:
         print(f"Database error [{e.pgcode}]: {e.pgerror}")
@@ -72,7 +70,7 @@ def login():
         },
     }), 200
 
-@app.get("/api/dashboard")
+@app.route("/api/dashboard", methods=["GET", "POST"])
 def dashboard():
     user_id = session.get("user_id")
     user_name = session.get("user_name")
@@ -159,43 +157,75 @@ def dashboard():
         "activities": activity_list
     }), 200
 
-@app.get("/api/inventory")
+@app.route("/api/inventory", methods=["GET", "POST"])
 def inventory():
-    user_id = session.get("user_id")
-    user_name = session.get("user_name")
-    user_role = session.get("user_role")
+    if request.method == "POST":
+        data = request.get_json() or {}
 
-    if not user_id or not user_name:
-        return jsonify({"error": "Authentication required."}), 401
+        conn = None
+        try:
+            conn = get_db_connection()
+            cur = conn.cursor(cursor_factory=RealDictCursor)
+            
+            cur.execute("""
+                INSERT INTO inventory_items (name, sku_or_asset_id, category, item_type, available_qty, low_stock_threshold, rental_state, cost_price, selling_or_rental_price) VALUES
+                (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, (data.get("name"), data.get("sku_or_asset_id"), data.get("category"), data.get("item_type"), data.get("available_qty"), data.get("low_stock_threshold"),
+            data.get("rental_state"), data.get("cost_price"), data.get("selling_or_rental_price")))
+            conn.commit()
 
-    conn = None
-    items = []
-    try:
-        conn = get_db_connection()
-        cur = conn.cursor(cursor_factory=RealDictCursor)
-        cur.execute("SELECT * FROM inventory_items")
-        items = cur.fetchall()
-        cur.close()
-    except psycopg2.Error as e:
-        print(f"Database error [{e.pgcode}]: {e.pgerror}")
-        return jsonify({"error": "Database error"}), 500
-    finally:
-        if conn:
-            conn.close()
-    
-    return jsonify(
-        {
-            "message": "Request successful.",
-            "user": {
-                "id": user_id,
-                "name": user_name,
-                "role": user_role
-            },
-            "list": items
-        }
-    ), 200
+            cur.close()
+        except psycopg2.Error as e:
+            print(f"Database error [{e.pgcode}]: {e.pgerror}")
+            return jsonify({"error": "Database error"}), 500
+        finally:
+            if conn:
+                conn.close()
 
-@app.get("/api/calendar")
+
+        return jsonify(
+            {
+                "message": "Request successful."
+            }
+        ), 200
+    else:
+        user_id = session.get("user_id")
+        user_name = session.get("user_name")
+        user_role = session.get("user_role")
+
+        if not user_id or not user_name:
+            return jsonify({"error": "Authentication required."}), 401
+
+        conn = None
+        items = []
+        try:
+            conn = get_db_connection()
+            cur = conn.cursor(cursor_factory=RealDictCursor)
+            
+            cur.execute("SELECT * FROM inventory_items")
+            items = cur.fetchall()
+
+            cur.close()
+        except psycopg2.Error as e:
+            print(f"Database error [{e.pgcode}]: {e.pgerror}")
+            return jsonify({"error": "Database error"}), 500
+        finally:
+            if conn:
+                conn.close()
+        
+        return jsonify(
+            {
+                "message": "Request successful.",
+                "user": {
+                    "id": user_id,
+                    "name": user_name,
+                    "role": user_role
+                },
+                "list": items
+            }
+        ), 200
+
+@app.route("/api/calendar", methods=["GET", "POST"])
 def calendar():
     user_id = session.get("user_id")
     user_name = session.get("user_name")
@@ -209,6 +239,7 @@ def calendar():
     try:
         conn = get_db_connection()
         cur = conn.cursor(cursor_factory=RealDictCursor)
+        
         cur.execute("""
             SELECT 
                 cs.full_name, 
@@ -238,7 +269,7 @@ def calendar():
         "appointments": appointments
     }), 200
 
-@app.get("/api/orders")
+@app.route("/api/orders", methods=["GET", "POST"])
 def orders():
     user_id = session.get("user_id")
     user_name = session.get("user_name")
@@ -252,6 +283,7 @@ def orders():
     try:
         conn = get_db_connection()
         cur = conn.cursor(cursor_factory=RealDictCursor)
+        
         cur.execute("""
             SELECT os.reference_code, cs.full_name, i.name, os.order_type, os.due_date, os.status FROM order_items AS oi
             JOIN inventory_items AS i ON oi.inventory_item_id = i.id
@@ -277,8 +309,114 @@ def orders():
         "orders": orders
     }), 200
 
-@app.get("/api/customers")
+@app.route("/api/customers", methods=["GET", "POST"])
 def customers():
+    if request.method == "POST":
+        data = request.get_json() or {}
+
+        conn = None
+        try:
+            conn = get_db_connection()
+            cur = conn.cursor(cursor_factory=RealDictCursor)
+            
+            cur.execute("""
+                INSERT INTO customers (full_name, address, phone_number, status) VALUES
+                (%s, %s, %s, %s)
+            """, (data.get("full_name"), data.get("address"), data.get("phone_number"), data.get("status")))
+            conn.commit()
+
+            cur.close()
+        except psycopg2.Error as e:
+            print(f"Database error [{e.pgcode}]: {e.pgerror}")
+            return jsonify({"error": "Database error"}), 500
+        finally:
+            if conn:
+                conn.close()
+
+        return jsonify(
+            {
+                "message": "Request successful."
+            }
+        ), 200
+    else: 
+        user_id = session.get("user_id")
+        user_name = session.get("user_name")
+        user_role = session.get("user_role")
+
+        if not user_id or not user_name:
+            return jsonify({"error": "Authentication required."}), 401
+
+        conn = None
+        customers = []
+        total_customers = 0
+        new_this_month = 0
+        repeat_customers = 0
+        top_customer = ""
+        try:
+            conn = get_db_connection()
+            cur = conn.cursor(cursor_factory=RealDictCursor)
+            
+            cur.execute("""
+                SELECT cs.full_name, cs.address, cs.phone_number, os.total_amount, cs.status FROM orders AS os
+                JOIN customers AS cs ON os.customer_id = cs.id;
+            """)
+            customers = cur.fetchall()
+
+            cur.execute("SELECT COUNT(*) FROM customers")
+            total_customers = cur.fetchone()
+
+            cur.execute("""
+                SELECT COUNT(*) 
+                FROM customers
+                WHERE DATE_TRUNC('month', created_at) = DATE_TRUNC('month', CURRENT_DATE);
+            """)
+            new_this_month = cur.fetchone()
+
+            cur.execute("""
+                SELECT COUNT(*) 
+                FROM (
+                    SELECT customer_id
+                    FROM orders
+                    WHERE customer_id IS NOT NULL
+                    AND status != 'Cancelled'
+                    GROUP BY customer_id
+                    HAVING COUNT(id) > 1
+                );
+            """)
+            repeat_customers = cur.fetchone()
+
+            cur.execute("""
+                SELECT cs.full_name, os.total_amount FROM orders AS os
+                JOIN customers AS cs ON os.customer_id = cs.id ORDER BY os.total_amount DESC;
+            """)
+            top_customer = cur.fetchone()
+
+            cur.close()
+        except psycopg2.Error as e:
+            print(f"Database error [{e.pgcode}]: {e.pgerror}")
+            return jsonify({"error": "Database error"}), 500
+        finally:
+            if conn:
+                conn.close()
+
+        return jsonify({
+            "message": "Request successful.",
+            "user": {
+                "id": user_id,
+                "name": user_name,
+                "role": user_role
+            },
+            "metrics": {
+                "total_customers": total_customers['count'],
+                "new_this_month": new_this_month['count'],
+                "repeat_customer": repeat_customers['count'],
+                "top_customer": top_customer
+            },
+            "customers": customers
+        }), 200
+
+@app.route("/api/reports", methods=["GET", "POST"])
+def reports():
     user_id = session.get("user_id")
     user_name = session.get("user_name")
     user_role = session.get("user_role")
@@ -287,49 +425,56 @@ def customers():
         return jsonify({"error": "Authentication required."}), 401
 
     conn = None
-    customers = []
-    total_customers = 0
-    new_this_month = 0
-    repeat_customers = 0
-    top_customer = ""
+    total_sales = 0
+    total_cost = 0
+    gross_profit = 0
+    completed_transactions = 0
+    revenue_distribution = []
+    top_selling = []
+    dress_percentage = 0 
+    rental_percentage = 0
+    accessories_percentage = 0
+    others_percentage = 0
+    reports
     try:
         conn = get_db_connection()
         cur = conn.cursor(cursor_factory=RealDictCursor)
-        cur.execute("""
-            SELECT cs.full_name, cs.address, cs.phone_number, os.total_amount, cs.status FROM orders AS os
-            JOIN customers AS cs ON os.customer_id = cs.id;
-        """)
-        customers = cur.fetchall()
 
-        cur.execute("SELECT COUNT(*) FROM customers")
-        total_customers = cur.fetchone()
+        cur.execute("SELECT COUNT(*) FROM orders WHERE status = 'Completed'")
+        total_sales = cur.fetchone()
 
-        cur.execute("""
-            SELECT COUNT(*) 
-            FROM customers
-            WHERE DATE_TRUNC('month', created_at) = DATE_TRUNC('month', CURRENT_DATE);
-        """)
-        new_this_month = cur.fetchone()
+        cur.execute("SELECT SUM(unit_cost * quantity) FROM order_items")
+        total_cost = cur.fetchone()
+
+        cur.execute("SELECT SUM(unit_price * quantity) - SUM(unit_cost * quantity) FROM order_items")
+        gross_profit = cur.fetchone()
+
+        cur.execute("SELECT COUNT(*) FROM appointments WHERE status = 'Completed'")
+        completed_transactions = cur.fetchone()
 
         cur.execute("""
-            SELECT COUNT(*) 
-            FROM (
-                SELECT customer_id
-                FROM orders
-                WHERE customer_id IS NOT NULL
-                AND status != 'Cancelled'
-                GROUP BY customer_id
-                HAVING COUNT(id) > 1
-            );
+            SELECT
+                i.category,
+                SUM(oi.quantity * oi.unit_price) AS category_revenue,
+                ROUND(
+                    (SUM(oi.quantity * oi.unit_price)::NUMERIC / NULLIF(SUM(SUM(oi.quantity * oi.unit_price)) OVER (), 0)) * 100,
+                    2
+                ) AS revenue_percentage
+            FROM order_items AS oi
+            JOIN inventory_items AS i
+                ON oi.inventory_item_id = i.id
+            GROUP BY i.category
+            ORDER BY category_revenue DESC;
         """)
-        repeat_customers = cur.fetchone()
+        revenue_distribution = cur.fetchall()
 
         cur.execute("""
-            SELECT cs.full_name, os.total_amount FROM orders AS os
-            JOIN customers AS cs ON os.customer_id = cs.id ORDER BY os.total_amount DESC;
+            SELECT SUM(oi.quantity), i.name FROM order_items AS oi
+            JOIN inventory_items AS i ON oi.inventory_item_id = i.id 
+            GROUP BY i.id ORDER BY i.id DESC LIMIT 10;
         """)
-        top_customer = cur.fetchone()
-
+        top_selling = cur.fetchall()
+            
         cur.close()
     except psycopg2.Error as e:
         print(f"Database error [{e.pgcode}]: {e.pgerror}")
@@ -337,32 +482,13 @@ def customers():
     finally:
         if conn:
             conn.close()
-                
-    return jsonify({
-        "message": "Request successful.",
-        "user": {
-            "id": user_id,
-            "name": user_name,
-            "role": user_role
-        },
-        "metrics": {
-            "total_customers": total_customers['count'],
-            "new_this_month": new_this_month['count'],
-            "repeat_customer": repeat_customers['count'],
-            "top_customer": top_customer
-        },
-        "customers": customers
-    }), 200
 
-@app.get("/api/reports")
-def reports():
-    user_id = session.get("user_id")
-    user_name = session.get("user_name")
-    user_role = session.get("user_role")
 
-    if not user_id or not user_name:
-        return jsonify({"error": "Authentication required."}), 401
-    
+    rental_percentage = revenue_distribution[0]['revenue_percentage']
+    dress_percentage = revenue_distribution[1]['revenue_percentage']
+    accessories_percentage = revenue_distribution[2]['revenue_percentage']
+    others_percentage = revenue_distribution[3]['revenue_percentage']
+
     return jsonify({
         "message": "Request successful.",
         "user": {
@@ -370,6 +496,19 @@ def reports():
                 "name": user_name,
                 "role": user_role
             },
+        "metrics": {
+            "total_sales": total_sales['count'],
+            "total_cost": total_cost,
+            "gross_profit": gross_profit,
+            "completed_transactions": completed_transactions['count']
+        },
+        "reports": {
+            "rental": rental_percentage,
+            "dress": dress_percentage,
+            "accessories": accessories_percentage,
+            "others": others_percentage,
+            "top_selling": top_selling
+        }
     }), 200
 
 if __name__ == "__main__":

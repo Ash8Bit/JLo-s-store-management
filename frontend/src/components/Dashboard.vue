@@ -149,9 +149,14 @@
                     </tbody>
                 </table>
             </div>
-            <div class="rounded custom-button">
-                <RouterLink to=""><b>Export report</b></RouterLink>                
-            </div>   
+                <div style="display: flex; gap: 1rem;">
+                    <div class="rounded custom-button">
+                    <RouterLink to="/inventory/add"><b>+ Add Item</b></RouterLink>                
+                </div> 
+                <div class="rounded custom-button">
+                    <RouterLink to="/customers/add"><b>+ Add Customer</b></RouterLink>                
+                </div> 
+            </div>
         </div>
     </div>
 </template>

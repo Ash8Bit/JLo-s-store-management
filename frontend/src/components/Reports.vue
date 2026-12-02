@@ -1,5 +1,35 @@
 <script setup>
-    import { RouterLink } from 'vue-router';
+    import { ref, onMounted } from 'vue';
+    import { RouterLink, useRouter } from 'vue-router';
+
+    const router = useRouter();
+
+    const user = ref(null);
+    const metrics = ref(null);
+    const reports = ref([]);
+    const loading = ref(true);
+    const error = ref(null);
+
+    onMounted(async () => {
+        try {
+            const response = await fetch("http://localhost:5000/api/reports", {
+                method: "GET",
+                credentials: "include"
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP error: ${response.status}`); 
+            }
+            const data = await response.json();
+            user.value = data.user;
+            metrics.value = data.metrics;
+            reports.value = data.reports;
+        } catch (err) {
+            error.value = err.message;
+            router.push('/');
+        } finally {
+            loading.value = false;
+        }
+    });
 
     const toggle = () => {
         const burgerBtn = document.getElementById("burger");
@@ -27,7 +57,7 @@
         </ul>
         <div class="aside-bottom-container">
             <p>Signed in as: </p>
-            <p>user</p>
+            <p>{{ user?.name }}</p>
             <RouterLink to="/">Sign out</RouterLink>
         </div>
     </div>
@@ -37,7 +67,8 @@
                 <h2>Reports</h2>
                 <p>Overview - Business performance</p>
             </div>
-            <div class="rounded admin">Admin</div>
+            <div v-if="user?.role === 'admin'" class="rounded admin">Admin</div>
+            <div v-else class="rounded staff">Staff</div>
             <button @click="toggle" id="burger">☰</button>
         </div>
         <div class="page-content">
@@ -46,34 +77,49 @@
             <div class="metric-wrapper">
                 <div class="rounded metric-container">
                     <p>TOTAL COMPLETED SALES</p>
-                    <p><b>value</b></p>
+                    <p>
+                        <b v-if="metrics?.total_sales">{{metrics?.total_sales}}</b>
+                        <b v-else>0</b>
+                    </p>
                 </div>
                 <div class="rounded metric-container">
-                    <p>COSTS</p>
-                    <p><b>value</b></p>                </div>
+                    <p>TOTAL COSTS</p>
+                    <p>
+                        <b v-if="metrics?.total_cost">₱{{metrics?.total_cost.sum}}</b>
+                        <b v-else>0</b>
+                    </p>                
+                </div>
                 <div class="rounded metric-container">
                     <p>GROSS PROFIT</p>
-                    <p><b>value</b></p>                </div>
+                    <p>
+                        <b v-if="metrics?.gross_profit">₱{{metrics?.gross_profit["?column?"]}}</b>
+                        <b v-else>0</b>
+                    </p>                
+                </div>
                 <div class="rounded metric-container">
                     <p>COMPLETED TRANSACTIONS</p>
-                    <p><b>value</b></p>                </div>
+                    <p>
+                        <b v-if="metrics?.completed_transactions">{{metrics?.completed_transactions}}</b>
+                        <b v-else>0</b>
+                    </p>                
+                </div>
             </div>
             <div class="reports-wrapper">
                 <div class="rounded reports-container">
                     <h4>Revenue Distribution</h4>
                     <p>Dresses</p>
-                    <div class="rounded bar" style="width: 25%;"></div>
+                    <div class="rounded bar" :style="{ width: `${reports.dress}%` }"></div>
                     <p>Rental</p>
-                    <div class="rounded bar" style="width: 25%;"></div>
+                    <div class="rounded bar" :style="{ width: `${reports.rental}%` }"></div>
                     <p>Accessories</p>
-                    <div class="rounded bar" style="width: 25%;"></div>
+                    <div class="rounded bar" :style="{ width: `${reports.accessories}%` }"></div>
                     <p>Others</p>
-                    <div class="rounded bar" style="width: 25%;"></div>
+                    <div class="rounded bar" :style="{ width: `${reports.others}%` }"></div>
                 </div>
                 <div class="rounded reports-container">
                     <h4>Top 10 Selling</h4>
                     <ol>
-                        <li>value</li>
+                        <li v-for="item in reports.top_selling">{{item.name}}</li>
                     </ol>
                 </div>
             </div>

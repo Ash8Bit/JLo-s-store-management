@@ -97,7 +97,7 @@
                 </table>
             </div>
             <div class="rounded custom-button">
-                <RouterLink to=""><b>+ Create order</b></RouterLink>                
+                <RouterLink to=""><b>Export Report</b></RouterLink>                
             </div>   
         </div>
     </div>
