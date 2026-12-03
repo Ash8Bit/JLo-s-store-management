@@ -28,8 +28,6 @@ const activeEndpoint = computed(() => {
   return props.endpoint || route.meta?.endpoint || '';
 });
 
-
-
 const buildRequestUrl = (endpoint) => {
   if (/^https?:\/\//i.test(endpoint)) {
     return endpoint;
@@ -38,10 +36,6 @@ const buildRequestUrl = (endpoint) => {
   const path = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   return `${base}${path}`;
 };
-
-
-
-
 
 const resetForm = () => {
   const initial = {};
@@ -62,9 +56,7 @@ const handleSubmit = async () => {
   loading.value = true;
   errorMessage.value = '';
   
-
   const url = buildRequestUrl(activeEndpoint.value);
-
 
   try {
     const res = await fetch(url, {

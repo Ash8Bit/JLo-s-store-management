@@ -9,9 +9,11 @@
     const loading = ref(true);
     const error = ref(null);
 
+    const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000';
+
     onMounted(async () => {
         try {
-            const response = await fetch("http://localhost:5000/api/calendar", {
+            const response = await fetch(`${API_URL}/api/calendar`, {
                 method: "GET",
                 credentials: "include"
             });
